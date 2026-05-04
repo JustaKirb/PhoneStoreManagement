@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Phone Store</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { justify-content: center; align-items: center; }
+        .register-container { width: 100%; max-width: 400px; }
+    </style>
+</head>
+<body>
+    <div class="register-container glass-panel animate-fade-in">
+        <h2 style="text-align: center; margin-bottom: 2rem; font-weight: 300;">Create an Account</h2>
+        <form id="registerForm" onsubmit="handleRegister(event)">
+            <div>
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-muted)">Full Name</label>
+                <input type="text" id="regFullName" class="input-field" required placeholder="Enter full name">
+            </div>
+            <div>
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-muted)">Phone Number</label>
+                <input type="text" id="regPhone" class="input-field" required placeholder="Enter phone number">
+            </div>
+            <div>
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-muted)">Password</label>
+                <input type="password" id="regPassword" class="input-field" required placeholder="Create password">
+            </div>
+            <div>
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-muted)">Confirm Password</label>
+                <input type="password" id="regConfirmPassword" class="input-field" required placeholder="Confirm password">
+            </div>
+            <button type="submit" class="btn" style="width: 100%; margin-top: 1.5rem;">Register</button>
+            
+            <button type="button" class="btn" style="width: 100%; margin-top: 1rem; background: transparent; color: var(--text-color); border: 1px solid var(--border-color);" onclick="window.location.href='/login.html'">
+                Already have an account? Login
+            </button>
+        </form>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

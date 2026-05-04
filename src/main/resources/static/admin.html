@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Phone Store</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-nav { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; }
+        .admin-nav a { color: var(--text-primary); text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;}
+        .admin-nav a:hover, .admin-nav a.active { background: rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Admin Dashboard</h1>
+        <div id="userInfo">
+            <span id="userName"></span>
+            <button class="btn btn-danger" onclick="logout()" style="margin-left: 1rem; padding: 0.5rem 1rem;">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="admin-nav">
+            <a onclick="showTab('products')" class="active" id="tab-products">Manage Products</a>
+            <a onclick="showTab('invoices')" id="tab-invoices">Manage Invoices</a>
+            <a onclick="showTab('users')" id="tab-users">Manage Users</a>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="section-products" class="tab-content animate-fade-in">
+            <h2>Inventory Management</h2>
+            <button class="btn btn-success" style="margin: 1rem 0;" onclick="toggleAddProduct()">+ Add Product</button>
+            
+            <div id="addProductForm" class="glass-panel hidden" style="margin-bottom: 2rem;">
+                <form onsubmit="handleProductAdd(event)">
+                    <input type="text" id="pName" placeholder="Name" required class="input-field" style="width: 24%">
+                    <input type="text" id="pBrand" placeholder="Brand" class="input-field" style="width: 24%">
+                    <input type="number" id="pPrice" placeholder="Price" required class="input-field" style="width: 24%" step="0.01">
+                    <input type="number" id="pStock" placeholder="Stock" required class="input-field" style="width: 20%">
+                    <div style="margin-bottom: 1rem;">
+                        <label for="pImage" style="font-weight: bold;">Hình ảnh sản phẩm:</label>
+                        <input type="file" id="pImage" accept="image/*" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <button type="submit" class="btn">Save</button>
+                </form>
+            </div>
+
+            <table id="adminProductsTable">
+                <thead><tr><th>ID</th><th>Name</th><th>Brand</th><th>Price</th><th>Stock</th><th style="text-align: center;">Actions</th></tr></thead>
+                <tbody id="adminProductsBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Invoices Tab -->
+        <div id="section-invoices" class="tab-content hidden animate-fade-in">
+            <h2>Invoice Management</h2>
+            <table id="adminInvoicesTable">
+                <thead><tr><th>ID</th><th>User ID</th><th>Total</th><th>Status</th><th>Details</th><th style="text-align: center;">Actions</th></tr></thead>
+                <tbody id="adminInvoicesBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="section-users" class="tab-content hidden animate-fade-in">
+            <h2>User Management</h2>
+            <table id="adminUsersTable">
+                <thead><tr><th>ID</th><th>Phone</th><th>Name</th><th>Role</th><th>Actions</th></tr></thead>
+                <tbody id="adminUsersBody"></tbody>
+            </table>
+        </div>
+
+        <!---Update Modal-->
+        <div id="editModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Update Product</h3>
+                <form onsubmit="handleUpdateProduct(event)">
+                    <input type="text" id="editName" placeholder="Name" required class="input-field">
+                    <input type="text" id="editBrand" placeholder="Brand" class="input-field">
+                    <input type="number" id="editPrice" placeholder="Price" required class="input-field">
+                    <input type="number" id="editStock" placeholder="Stock" required class="input-field">
+                    <div style="margin-bottom: 1rem;">
+                        <label for="editImage" style="font-weight: bold;">Đổi hình ảnh mới (Bỏ trống nếu muốn giữ ảnh cũ):</label>
+                        <input type="file" id="editImage" accept="image/*" style="width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+
+
+                    <div style="margin-top: 1rem;">
+                        <button type="submit" class="btn">Update</button>
+                        <button type="button" onclick="closeModal()" class="btn btn-danger">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!--Invoice Details Modal-->
+        <div  id="invoiceDetailsModal" class="modal hidden">
+            <div class="invoice-details-content">
+                <h3>Invoice Details</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Name</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoiceDetailsBody"></tbody>
+                </table>
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between;">
+                    <button type="button" style="height: 40px;" onclick="closeInvoiceModal()" class="btn">Close</button>
+                    <div id="dathanhtoan"></div>
+                    <img id="qrImage" style="height: 100px; width:  100px; margin-right: 40px;" src="" />
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            if(!isAdmin()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            loadAdminProducts();
+        });
+
+        function showTab(name) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.admin-nav a').forEach(el => el.classList.remove('active'));
+            document.getElementById('section-' + name).classList.remove('hidden');
+            document.getElementById('tab-' + name).classList.add('active');
+
+            if(name === 'products') loadAdminProducts();
+            if(name === 'invoices') loadAdminInvoices();
+            if(name === 'users') loadAdminUsers();
+        }
+
+        function toggleAddProduct() {
+            document.getElementById('addProductForm').classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
