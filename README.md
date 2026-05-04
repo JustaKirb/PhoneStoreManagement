@@ -1,11 +1,11 @@
-A Phone store management project with minimum features:
-* For admin:
+**A Phone store management project with minimum features:**
+**1.Admin iterface**
 - Manage products (add, delete, edit)
 - Manage users
 - Invoice approval
-* For user:
+**2.User interface**
 - Add products to cart
 - Search products
 - Check out
-* Notable feature:
+**3.Notable feature:**
 - Functional QR code payment method
